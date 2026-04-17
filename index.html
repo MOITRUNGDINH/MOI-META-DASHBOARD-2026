@@ -282,7 +282,7 @@ input[type=date]:focus{border-color:var(--blue);}
   </div>
   <div class="sec">MOFU — Consideration & Engagement</div>
   <div class="g2">
-    <div class="card"><div class="card-h"><div class="ct">Link clicks & MCS (MOFU)</div></div><div class="cw h200"><canvas id="c-mo1"></canvas></div></div>
+    <div class="card"><div class="card-h"><div class="ct">Post engagement & MCS (MOFU)</div></div><div class="cw h200"><canvas id="c-mo1"></canvas></div></div>
     <div class="card"><div class="card-h"><div class="ct">Post engagement & CTR (all) (MOFU)</div></div><div class="cw h200"><canvas id="c-mo2"></canvas></div></div>
   </div>
 </div>
@@ -292,13 +292,13 @@ input[type=date]:focus{border-color:var(--blue);}
   <div class="kg" id="crKg"></div>
   <div class="g21">
     <div class="card full">
-      <div class="card-h"><div class="ct">AD Revenue by Ad (Top 20 · last 60 days · BOFU)</div><div class="cs">Sorted by AD Revenue</div></div>
+      <div class="card-h"><div class="ct">AD Revenue by Ad — Top 10 · BOFU</div><div class="cs">Màu: xanh ≥3x ROAS · cam 2–3x · đỏ &lt;2x</div></div>
       <div class="cw h240"><canvas id="c-cr-rev"></canvas></div>
     </div>
   </div>
   <div class="tcard">
     <div class="thead">
-      <span class="tt">Ad Creative Performance — Last 60 days</span>
+      <span class="tt">Ad Creative Performance</span>
       <div style="display:flex;gap:8px;align-items:center">
         <input class="srch" placeholder="Search ad name..." oninput="srchT('crTb',0,this.value)">
         <span class="tm" id="crMeta"></span>
@@ -309,17 +309,16 @@ input[type=date]:focus{border-color:var(--blue);}
         <th onclick="srt('crTb',0)">Ad Name</th>
         <th onclick="srt('crTb',1)">Campaign</th>
         <th onclick="srt('crTb',2)">Status</th>
-        <th onclick="srt('crTb',3)">Amount spent</th>
-        <th onclick="srt('crTb',4)">AD Revenue</th>
-        <th onclick="srt('crTb',5)">Purchase ROAS</th>
-        <th onclick="srt('crTb',6)">Purchases</th>
-        <th onclick="srt('crTb',7)">CPA</th>
-        <th onclick="srt('crTb',8)">AOV</th>
-        <th onclick="srt('crTb',9)">Impressions</th>
-        <th onclick="srt('crTb',10)">CTR (all)</th>
-        <th onclick="srt('crTb',11)">CPM</th>
-        <th onclick="srt('crTb',12)">ThruPlays</th>
-        <th onclick="srt('crTb',13)">Post engagement</th>
+        <th onclick="srt('crTb',3)">AD ID</th>
+        <th onclick="srt('crTb',4)">Amount spent</th>
+        <th onclick="srt('crTb',5)">AD Revenue</th>
+        <th onclick="srt('crTb',6)">Purchase ROAS</th>
+        <th onclick="srt('crTb',7)">Purchases</th>
+        <th onclick="srt('crTb',8)">CPA</th>
+        <th onclick="srt('crTb',9)">AOV</th>
+        <th onclick="srt('crTb',10)">Impressions</th>
+        <th onclick="srt('crTb',11)">CTR (all)</th>
+        <th onclick="srt('crTb',12)">CPM</th>
       </tr></thead>
       <tbody id="crTbBody"></tbody>
     </table></div>
@@ -413,7 +412,7 @@ input[type=date]:focus{border-color:var(--blue);}
   </div>
   <div class="g2">
     <div class="card">
-      <div class="card-h"><div class="ct">CTR (all) by Age × Gender</div></div>
+      <div class="card-h"><div class="ct">CTR (all) by Age</div></div>
       <div class="cw h200"><canvas id="c-age-ctr"></canvas></div>
     </div>
     <div class="card">
@@ -548,7 +547,7 @@ function applyFilter(){
     camp: (RAW_DATA.campaigns||[]).filter(inR),
     adset:(RAW_DATA.adsets||[]).filter(inR),
     ad:   (RAW_DATA.ads||[]).filter(inR),
-    bk:   RAW_DATA.breakdown||[],
+    bk:   (RAW_DATA.breakdown||[]).filter(inR),
   };
   renderAll();
 }
@@ -557,10 +556,13 @@ function applyFilter(){
 let FSTATUS='all';
 function setStatus(s,el){
   FSTATUS=s;
-  document.querySelectorAll('#stTabs .ftab').forEach(b=>b.className='ftab');
-  el.classList.add('on-all');
-  if(s==='active') el.style.cssText='color:#0A875F;background:#E4F5EE;border-color:#0A875F';
-  else if(s==='paused') el.style.cssText='color:#C96600;background:#FEF0DC;border-color:#C96600';
+  document.querySelectorAll('#stTabs .ftab').forEach(b=>{
+    b.className='ftab';
+    b.removeAttribute('style');
+  });
+  if(s==='all') el.classList.add('on-all');
+  else if(s==='active'){el.style.cssText='color:#0A875F;background:#E4F5EE;border-color:#0A875F;border-width:1px;border-style:solid;border-radius:12px;padding:3px 10px;font-size:11px;font-weight:600;cursor:pointer;';}
+  else if(s==='paused'){el.style.cssText='color:#C96600;background:#FEF0DC;border-color:#C96600;border-width:1px;border-style:solid;border-radius:12px;padding:3px 10px;font-size:11px;font-weight:600;cursor:pointer;';}
   renderPage(CURPAGE);
 }
 function setFunnel(t,el){
@@ -757,11 +759,11 @@ function renderAwareness(){
     {type:'bar',label:'ThruPlays',data:dT.map(d=>agg(bT[d]).thruplay),backgroundColor:'rgba(45,58,232,.15)',yAxisID:'y1',borderRadius:2}
   ]},options:co({leg:true,y2:true,yL:'CPM K₫',y2L:'ThruPlays'})});
   const useM=dM.length>0;
-  const labM=useM?dM.map(d=>d.slice(5)):['No MOFU data'];
+  const labM=useM?dM.map(d=>d.slice(5)):dT.length>0?dT.map(d=>d.slice(5)):['No data'];
   dc('c-mo1'); CHARTS['c-mo1']=new Chart(g('c-mo1'),{data:{labels:labM,datasets:[
-    {type:'bar',label:'Link clicks',data:useM?dM.map(d=>ii(agg(bM[d]).linkClicks||0)):[]  ,backgroundColor:'rgba(107,47,212,.2)',yAxisID:'y',borderRadius:2},
+    {type:'bar',label:'Post engagement',data:useM?dM.map(d=>agg(bM[d]).postEng):[],backgroundColor:'rgba(107,47,212,.2)',yAxisID:'y',borderRadius:2},
     {type:'line',label:'MCS',data:useM?dM.map(d=>agg(bM[d]).mcs):[],borderColor:'#6B2FD4',borderWidth:2,tension:.45,fill:false,pointRadius:3,yAxisID:'y1'}
-  ]},options:co({leg:true,y2:true,yL:'Link clicks',y2L:'MCS'})});
+  ]},options:co({leg:true,y2:true,yL:'Post engagement',y2L:'MCS'})});
   dc('c-mo2'); CHARTS['c-mo2']=new Chart(g('c-mo2'),{data:{labels:labM,datasets:[
     {type:'bar',label:'Post engagement',data:useM?dM.map(d=>agg(bM[d]).postEng):[],backgroundColor:'rgba(107,47,212,.15)',yAxisID:'y',borderRadius:2},
     {type:'line',label:'CTR (all) %',data:useM?dM.map(d=>agg(bM[d]).ctrAll*100):[],borderColor:'#C96600',borderWidth:2,tension:.45,fill:false,pointRadius:3,yAxisID:'y1'}
@@ -784,30 +786,35 @@ function renderCreatives(){
     const pe=rows.reduce((s,r)=>s+nn(r[31]),0);
     const ctrW=rows.reduce((s,r)=>s+nn(r[12])*ii(r[18]),0);
     const cpmW=rows.reduce((s,r)=>s+nn(r[17])*nn(r[5]),0);
-    return{name,camp:rows[0][2]||'',sp,rv,pu,im,tp,pe,
+    const adId=rows[0][34]||'';
+    return{name,camp:rows[0][2]||'',adId,sp,rv,pu,im,
       roas:sp>0&&rv>0?rv/sp:0, cpa:pu>0?sp/pu:0, aov:pu>0?rv/pu:0,
       ctrAll:im>0?ctrW/im:0, cpm:sp>0?cpmW/sp:0};
   }).sort((a,b)=>b.rv-a.rv);
 
   const bofuAds=adAgg.filter(a=>isBOFU(a.camp));
+  const crBofuSp=bofuAds.reduce((s,a)=>s+a.sp,0);
+  const crBofuRv=bofuAds.reduce((s,a)=>s+a.rv,0);
+  const crAvgRoas=crBofuSp>0?crBofuRv/crBofuSp:0;
   g('crKg').innerHTML=[
     {l:'Active Ads',v:String(adAgg.length),cl:'blue'},
-    {l:'Best ROAS',v:fR(Math.max(...bofuAds.map(a=>a.roas),0))},
-    {l:'AD Revenue (BOFU)',v:fC(bofuAds.reduce((s,a)=>s+a.rv,0)),cl:'green'},
+    {l:'ROAS trung bình (BOFU)',v:fR(crAvgRoas)},
+    {l:'AD Revenue (BOFU)',v:fC(crBofuRv),cl:'green'},
     {l:'Purchases (BOFU)',v:fI(bofuAds.reduce((s,a)=>s+a.pu,0))},
   ].map(k=>`<div class="kc"><div class="kc-l">${k.l}</div><div class="kc-v ${k.cl||''}">${k.v}</div></div>`).join('');
 
   g('crMeta').textContent=adAgg.length+' ads';
 
-  const top20=bofuAds.slice(0,20);
+  const top10=bofuAds.slice(0,10);
   dc('c-cr-rev'); CHARTS['c-cr-rev']=new Chart(g('c-cr-rev'),{type:'bar',data:{
-    labels:top20.map(a=>a.name.length>28?a.name.slice(0,26)+'…':a.name),
-    datasets:[{label:'AD Revenue',data:top20.map(a=>a.rv/1e6),
-      backgroundColor:top20.map(a=>a.roas>=3?'rgba(10,135,95,.65)':a.roas>=2?'rgba(201,102,0,.65)':'rgba(196,38,38,.65)'),borderRadius:3}]
-  },options:{...co({yL:'M₫',datalabels:false}),indexAxis:'y',
+    labels:top10.map(a=>a.name.length>28?a.name.slice(0,26)+'…':a.name),
+    datasets:[{label:'AD Revenue',data:top10.map(a=>a.rv/1e6),
+      backgroundColor:top10.map(a=>a.roas>=3?'rgba(10,135,95,.65)':a.roas>=2?'rgba(201,102,0,.65)':'rgba(196,38,38,.65)'),borderRadius:3}]
+  },options:{...co({yL:'M₫'}),indexAxis:'y',
     plugins:{...co({}).plugins,
       datalabels:{display:false},
-      legend:{display:false}}}});
+      legend:{display:false,
+        title:{display:true,text:'Màu: xanh ≥3x ROAS · cam 2-3x · đỏ <2x',color:'#676B92',font:{size:10}}}}}});
 
   const maxS=Math.max(...adAgg.map(a=>a.sp),1);
   g('crTbBody').innerHTML=adAgg.slice(0,200).map(a=>{
@@ -816,6 +823,7 @@ function renderCreatives(){
       <td class="txt" title="${a.name}">${a.name.slice(0,36)}</td>
       <td class="txt" style="max-width:160px">${a.camp.slice(0,30)}</td>
       <td>${stBadge(a.camp)}</td>
+      <td style="font-size:10px;color:var(--ink3)">${a.adId}</td>
       <td>${fC(a.sp)}${ibf(a.sp,maxS,'#2D3AE8')}</td>
       <td>${isB?fC(a.rv):'—'}</td>
       <td>${isB?rbadge(a.roas):'<span class="rb n">N/A</span>'}</td>
@@ -825,8 +833,6 @@ function renderCreatives(){
       <td>${fI(a.im)}</td>
       <td>${fP(a.ctrAll)}</td>
       <td>${fC(a.cpm)}</td>
-      <td>${fI(a.tp)}</td>
-      <td>${fI(a.pe)}</td>
     </tr>`;
   }).join('');
 }
@@ -840,19 +846,21 @@ function renderCampaigns(){
     .sort((a,b)=>b.spend-a.spend);
   const totSp=rawRows.reduce((s,r)=>s+nn(r[5]),0)||1;
 
-  g('campMeta').textContent=camps.length+' campaigns';
-  g('campKg').innerHTML=[
-    {l:'AD Revenue (BOFU)',v:fC(camps.filter(c=>c.tier==='BOFU').reduce((s,c)=>s+c.adRev,0)),cl:'green'},
-    {l:'ROAS (BOFU avg)',v:fR(bofuRoas)},
-    {l:'Amount spent',v:fC(camps.reduce((s,c)=>s+c.spend,0))},
-    {l:'Purchases (BOFU)',v:fI(camps.filter(c=>c.tier==='BOFU').reduce((s,c)=>s+c.purch,0))},
-  ].map(k=>`<div class="kc"><div class="kc-l">${k.l}</div><div class="kc-v ${k.cl||''}">${k.v}</div></div>`).join('');
-
+  // Pre-calculate all BOFU aggregates before any usage
   const bofuCamps=camps.filter(c=>c.tier==='BOFU');
   const bofuSp=bofuCamps.reduce((s,c)=>s+c.spend,0);
   const bofuRv=bofuCamps.reduce((s,c)=>s+c.adRev,0);
   const bofuRoas=bofuSp>0?bofuRv/bofuSp:0;
+  const bofuPurch=bofuCamps.reduce((s,c)=>s+c.purch,0);
   const bofu=[...bofuCamps].sort((a,b)=>b.roas-a.roas);
+
+  g('campMeta').textContent=camps.length+' campaigns';
+  g('campKg').innerHTML=[
+    {l:'AD Revenue (BOFU)',v:fC(bofuRv),cl:'green'},
+    {l:'ROAS (BOFU avg)',v:fR(bofuRoas)},
+    {l:'Amount spent',v:fC(camps.reduce((s,c)=>s+c.spend,0))},
+    {l:'Purchases (BOFU)',v:fI(bofuPurch)},
+  ].map(k=>`<div class="kc"><div class="kc-l">${k.l}</div><div class="kc-v ${k.cl||''}">${k.v}</div></div>`).join('');
   dc('c-croas'); CHARTS['c-croas']=new Chart(g('c-croas'),{type:'bar',data:{
     labels:bofu.map(c=>c.name.length>36?c.name.slice(0,34)+'…':c.name),
     datasets:[{data:bofu.map(c=>c.roas),
@@ -986,19 +994,24 @@ function renderAudience(){
     if(!byAgeGender[k]) byAgeGender[k]={age:r[2]||'?',gender:r[3]||'?',impr:0,ctrW:0};
     const im=ii(r[4]);
     byAgeGender[k].impr+=im;
-    byAgeGender[k].ctrW+=nn(r[12])*im;
+    byAgeGender[k].ctrW+=nn(r[12])*im; // r[12] already in % (e.g. 2.5 = 2.5%)
+  });
+  // CTR by Age only (aggregate all genders)
+  const ctrByAge=ages.map(a=>{
+    const ageRows=Object.values(byAgeGender).filter(e=>e.age===a);
+    const totIm=ageRows.reduce((s,e)=>s+e.impr,0);
+    const totCtrW=ageRows.reduce((s,e)=>s+e.ctrW,0);
+    return totIm>0?totCtrW/totIm:0;  // already in %, e.g. 2.5 = 2.5%
   });
   dc('c-age-ctr'); CHARTS['c-age-ctr']=new Chart(g('c-age-ctr'),{type:'bar',data:{
     labels:ages,
-    datasets:genders.map(gn=>({
-      label:gn,
-      data:ages.map(a=>{
-        const entry=byAgeGender[(a+'|'+gn)];
-        return entry&&entry.impr>0?entry.ctrW/entry.impr*100:0;
-      }),
-      backgroundColor:(GCOL[gn]||'#A8ABCC')+'99',borderRadius:2
-    }))
-  },options:{...co({leg:true,yL:'CTR (all) %'}),plugins:{...co({}).plugins,datalabels:{display:false}}}});
+    datasets:[{
+      label:'CTR (all) %',
+      data:ctrByAge,
+      backgroundColor:'rgba(45,58,232,.55)',
+      borderRadius:3
+    }]
+  },options:{...co({yL:'CTR (all) %'}),plugins:{...co({}).plugins,datalabels:{display:false},legend:{display:false}}}});
 
   // Revenue by gender pie
   const byGen=grp(agRows,r=>r.gender);
